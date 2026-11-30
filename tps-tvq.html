@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calcul TPS TVQ 2026 — ajouter ou retirer les taxes au Québec</title>
+<meta name="description" content="Calculateur TPS et TVQ gratuit : ajoutez les taxes à un montant ou retrouvez le prix avant taxes. TPS 5 %, TVQ 9,975 %, total 14,975 %.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="w"><a class="brand" href="./">Calculs Autonome</a>
+<nav><a href="./">Impôt autonome</a><a href="tps-tvq.html">TPS/TVQ</a><a href="ontario-self-employed-tax-calculator.html">Ontario (EN)</a></nav></div></header>
+<main class="w">
+<h1>Calcul TPS et TVQ (Québec)</h1>
+<p class="lead">Ajoutez les taxes à un prix, ou retirez-les d'un montant taxes incluses. TPS de 5 % et TVQ de 9,975 %.</p>
+<div class="grid">
+ <div class="card">
+  <label for="amt">Montant</label>
+  <input id="amt" inputmode="decimal" value="100">
+  <label>Ce montant est…</label>
+  <div class="seg" role="group">
+   <button type="button" id="b-add" aria-pressed="true">Avant taxes</button>
+   <button type="button" id="b-rem" aria-pressed="false">Taxes incluses</button>
+  </div>
+ </div>
+ <div class="card" aria-live="polite">
+  <div class="res-label" id="lab">Total avec taxes</div>
+  <div class="big" id="main">—</div>
+  <table class="r">
+   <tr><td>Montant avant taxes</td><td id="ht"></td></tr>
+   <tr><td>TPS (5 %)</td><td id="tps"></td></tr>
+   <tr><td>TVQ (9,975 %)</td><td id="tvq"></td></tr>
+   <tr class="t"><td>Total avec taxes</td><td id="ttc"></td></tr>
+  </table>
+ </div>
+</div>
+
+<div class="cta"><div><strong>Vous facturez des clients ?</strong><p>Le Kit Travailleur Autonome Québec calcule la TPS/TVQ de chaque facture, surveille le seuil de 30 000 $ et estime votre impôt.</p></div>
+<a href="https://www.etsy.com/ca-fr/shop/KitsAutonomeQuebec" rel="noopener">Voir le kit</a></div>
+
+<section class="content">
+<h2>Formules</h2>
+<p><strong>Ajouter les taxes :</strong> TPS = montant × 5 % ; TVQ = montant × 9,975 % ; total = montant × 1,14975.</p>
+<p><strong>Retirer les taxes :</strong> montant avant taxes = total ÷ 1,14975. Par exemple, 114,98 $ taxes incluses correspondent à 100,00 $ avant taxes.</p>
+<h2>Questions fréquentes</h2>
+<h3>Quel est le taux de taxe total au Québec ?</h3>
+<p>14,975 % : 5 % de TPS (fédérale) et 9,975 % de TVQ (provinciale). Les deux taxes sont calculées sur le prix avant taxes ; la TVQ ne s'applique pas sur la TPS.</p>
+<h3>Un petit fournisseur doit-il facturer les taxes ?</h3>
+<p>Non. Tant que vos ventes taxables ne dépassent pas 30 000 $ sur un trimestre ou sur quatre trimestres consécutifs, l'inscription est facultative. Si vous n'êtes pas inscrit, vous ne facturez ni TPS ni TVQ.</p>
+<p class="note">Les montants sont arrondis au cent. Certains biens et services sont détaxés ou exonérés ; vérifiez auprès de Revenu Québec.</p>
+</section>
+</main>
+<footer><div class="w">Calculs Autonome · Outils gratuits pour travailleurs autonomes au Canada · Ces outils donnent des estimations et ne constituent pas un avis fiscal.</div></footer>
+<script src="calc.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("fr-CA", { style: "currency", currency: "CAD" });
+let mode = "ajouter";
+function run() {
+  const a = parseFloat(String($("amt").value).replace(/\s/g, "").replace(",", ".")) || 0;
+  const r = taxesQC(a, mode);
+  $("ht").textContent = fmt(r.ht); $("tps").textContent = fmt(r.tps); $("tvq").textContent = fmt(r.tvq); $("ttc").textContent = fmt(r.ttc);
+  $("lab").textContent = mode === "ajouter" ? "Total avec taxes" : "Montant avant taxes";
+  $("main").textContent = fmt(mode === "ajouter" ? r.ttc : r.ht);
+}
+function set(m) { mode = m; $("b-add").setAttribute("aria-pressed", m === "ajouter"); $("b-rem").setAttribute("aria-pressed", m === "retirer"); run(); }
+$("b-add").onclick = () => set("ajouter"); $("b-rem").onclick = () => set("retirer");
+$("amt").addEventListener("input", run);
+run();
+</script>
+</body>
+</html>

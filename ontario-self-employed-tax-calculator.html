@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ontario Self-Employed Tax Calculator 2026 — How Much to Set Aside</title>
+<meta name="description" content="Free 2026 calculator for self-employed people in Ontario: federal tax, Ontario tax, surtax, Health Premium and CPP. See how much to set aside each month.">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="fr-CA" href="index.html">
+</head>
+<body>
+<header><div class="w"><a class="brand" href="./">Calculs Autonome</a>
+<nav><a href="ontario-self-employed-tax-calculator.html">Ontario tax</a><a href="./">Québec (FR)</a><a href="tps-tvq.html">TPS/TVQ (FR)</a></nav></div></header>
+<main class="w">
+<h1>Ontario self-employed tax calculator (2026)</h1>
+<p class="lead">Enter your business numbers to see what you'll owe in income tax and CPP, and how much to set aside every month.</p>
+<div class="grid">
+ <div class="card">
+  <label for="rev">Business income before HST <small>(yearly)</small></label>
+  <input id="rev" inputmode="decimal" value="60000">
+  <label for="dep">Deductible expenses <small>(yearly)</small></label>
+  <input id="dep" inputmode="decimal" value="6650">
+  <label for="sal">Other employment income <small>(a job elsewhere, 0 if none)</small></label>
+  <input id="sal" inputmode="decimal" value="0">
+ </div>
+ <div class="card" aria-live="polite">
+  <div class="res-label">Set aside each month</div>
+  <div class="big" id="month">—</div>
+  <div class="res-label" id="pct"></div>
+  <table class="r">
+   <tr><td>Net profit</td><td id="profit"></td></tr>
+   <tr><td>CPP + CPP2 (self-employed)</td><td id="cpp"></td></tr>
+   <tr><td>Federal tax</td><td id="fed"></td></tr>
+   <tr><td>Ontario tax + surtax + Health Premium</td><td id="prov"></td></tr>
+   <tr class="t"><td>Total for the year</td><td id="total"></td></tr>
+  </table>
+ </div>
+</div>
+
+<div class="cta"><div><strong>Track it automatically all year</strong><p>The Ontario Self-Employed Tax Kit 2026 (Excel and Google Sheets) tracks invoices, expenses, HST and the $30,000 threshold.</p></div>
+<a href="https://www.etsy.com/ca/shop/KitsAutonomeQuebec" rel="noopener">See the kit</a></div>
+
+<section class="content">
+<h2>How it's calculated</h2>
+<ul>
+<li><strong>CPP:</strong> 11.9% on earnings between $3,500 and $74,600, plus 8% CPP2 between $74,600 and $85,000. You pay both the employee and employer shares.</li>
+<li><strong>Federal tax:</strong> 14% to 33%, with a $16,452 basic personal amount.</li>
+<li><strong>Ontario tax:</strong> 5.05% to 13.16%, with a $12,989 basic personal amount, plus the 20% and 36% Ontario surtax and the Ontario Health Premium ($0–$900).</li>
+</ul>
+<p>The employer half of base CPP, plus the enhanced CPP contributions, are deducted before tax is calculated. If you also have a salary, only the <em>extra</em> tax caused by your business is counted.</p>
+<h2>FAQ</h2>
+<h3>What percentage should a self-employed person set aside in Ontario?</h3>
+<p>For a profit of $30,000–$60,000, it's often 20–28% of profit including CPP. It rises with income because tax brackets are progressive.</p>
+<h3>Do I have to pay tax instalments?</h3>
+<p>If your net tax owing is over $3,000 this year and in either of the two previous years, the CRA may ask for quarterly instalments: March 15, June 15, September 15 and December 15.</p>
+<h3>When do I need to register for HST?</h3>
+<p>Once your taxable sales are over $30,000 in a single calendar quarter or over four consecutive quarters. In Ontario, HST is 13%.</p>
+<p class="note">Simplified estimate for planning. Excludes the credit on the employee half of base CPP, the Ontario Tax Reduction and other credits, so it's slightly conservative. Not tax advice.</p>
+</section>
+</main>
+<footer><div class="w">Calculs Autonome · Free tools for self-employed Canadians · 2026 tax parameters · Estimates only, not tax advice.</div></footer>
+<script src="calc.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
+const num = id => parseFloat(String($(id).value).replace(/[\s,$]/g, "")) || 0;
+function run() {
+  const profit = num("rev") - num("dep");
+  const r = calcON(profit, num("sal"));
+  $("month").textContent = fmt(r.month);
+  $("pct").textContent = profit > 0 ? "that's " + (r.pct * 100).toFixed(1) + "% of your profit" : "";
+  $("profit").textContent = fmt(Math.max(0, profit));
+  $("cpp").textContent = fmt(r.cpp); $("fed").textContent = fmt(r.fed); $("prov").textContent = fmt(r.prov); $("total").textContent = fmt(r.total);
+}
+["rev", "dep", "sal"].forEach(id => $(id).addEventListener("input", run));
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calcul impôt travailleur autonome Québec 2026 — combien mettre de côté</title>
+<meta name="description" content="Calculateur gratuit 2026 : impôt fédéral et du Québec, RRQ et RQAP d'un travailleur autonome au Québec. Découvrez combien mettre de côté chaque mois.">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en-CA" href="ontario-self-employed-tax-calculator.html">
+</head>
+<body>
+<header><div class="w"><a class="brand" href="./">Calculs Autonome</a>
+<nav><a href="./">Impôt autonome</a><a href="tps-tvq.html">TPS/TVQ</a><a href="ontario-self-employed-tax-calculator.html">Ontario (EN)</a></nav></div></header>
+<main class="w">
+<h1>Calcul de l'impôt d'un travailleur autonome au Québec (2026)</h1>
+<p class="lead">Entrez votre profit et voyez tout de suite combien votre activité vous coûtera en impôt, RRQ et RQAP, et combien mettre de côté chaque mois.</p>
+
+<div class="grid">
+ <div class="card">
+  <label for="rev">Revenus de l'activité, avant taxes <small>(annuel)</small></label>
+  <input id="rev" inputmode="decimal" value="60000">
+  <label for="dep">Dépenses déductibles <small>(annuel)</small></label>
+  <input id="dep" inputmode="decimal" value="6650">
+  <label for="sal">Autres revenus d'emploi <small>(salaire ailleurs, 0 si aucun)</small></label>
+  <input id="sal" inputmode="decimal" value="0">
+ </div>
+ <div class="card" aria-live="polite">
+  <div class="res-label">À mettre de côté chaque mois</div>
+  <div class="big" id="month">—</div>
+  <div class="res-label" id="pct"></div>
+  <table class="r">
+   <tr><td>Profit net</td><td id="profit"></td></tr>
+   <tr><td>RRQ (12,6 % + 2e cotisation)</td><td id="rrq"></td></tr>
+   <tr><td>RQAP (0,764 %)</td><td id="rqap"></td></tr>
+   <tr><td>Impôt fédéral (après abattement)</td><td id="fed"></td></tr>
+   <tr><td>Impôt du Québec</td><td id="prov"></td></tr>
+   <tr class="t"><td>Total pour l'année</td><td id="total"></td></tr>
+  </table>
+ </div>
+</div>
+
+<div class="cta"><div><strong>Faites ce calcul automatiquement toute l'année</strong><p>Le Kit Travailleur Autonome Québec 2026 (Excel et Google Sheets) suit vos factures, vos dépenses, la TPS/TVQ et le seuil de 30 000 $.</p></div>
+<a href="https://www.etsy.com/ca-fr/shop/KitsAutonomeQuebec" rel="noopener">Voir le kit</a></div>
+
+<section class="content">
+<h2>Comment le calcul est fait</h2>
+<p>Le calculateur utilise les paramètres 2026 publiés par Revenu Québec, Retraite Québec et l'Agence du revenu du Canada :</p>
+<ul>
+<li><strong>RRQ :</strong> 12,6 % sur les gains entre 3 500 $ et 74 600 $ (taux de base de 10,6 % + 1re cotisation supplémentaire de 2 %), puis 8 % entre 74 600 $ et 85 000 $.</li>
+<li><strong>RQAP :</strong> 0,764 % du revenu net d'entreprise, jusqu'à 103 000 $.</li>
+<li><strong>Impôt du Québec :</strong> 14 %, 19 %, 24 % et 25,75 %, avec un montant personnel de base de 18 952 $.</li>
+<li><strong>Impôt fédéral :</strong> 14 % à 33 %, avec un montant personnel de base de 16 452 $ et l'abattement de 16,5 % pour les résidents du Québec.</li>
+</ul>
+<p>Une partie des cotisations au RRQ est déductible ; le calculateur en tient compte. Si vous avez un salaire ailleurs, seul l'impôt <em>supplémentaire</em> causé par votre activité est compté.</p>
+
+<h2>Questions fréquentes</h2>
+<h3>Quel pourcentage mettre de côté quand on est travailleur autonome ?</h3>
+<p>Pour un profit de 30 000 $ à 60 000 $, on arrive souvent à 20–30 % du profit, cotisations comprises. Le pourcentage monte avec le revenu, parce que l'impôt est progressif.</p>
+<h3>Dois-je payer des acomptes provisionnels ?</h3>
+<p>Si votre impôt à payer dépasse 1 800 $ au Québec (ou 1 800 $ au fédéral pour un résident du Québec), Revenu Québec et l'ARC peuvent exiger des acomptes trimestriels : 15 mars, 15 juin, 15 septembre et 15 décembre.</p>
+<h3>Quand dois-je m'inscrire à la TPS/TVQ ?</h3>
+<p>Dès que vos ventes taxables dépassent 30 000 $ sur un trimestre ou sur quatre trimestres consécutifs. Utilisez notre <a href="tps-tvq.html">calculateur TPS/TVQ</a> pour vos factures.</p>
+<p class="note">Estimation simplifiée à des fins de planification. Elle ne comprend pas le Fonds des services de santé (FSS) ni les crédits d'impôt autres que le montant personnel de base. Elle ne remplace pas un comptable.</p>
+</section>
+</main>
+<footer><div class="w">Calculs Autonome · Outils gratuits pour travailleurs autonomes au Canada · Paramètres fiscaux 2026 · Ces outils donnent des estimations et ne constituent pas un avis fiscal.</div></footer>
+<script src="calc.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("fr-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
+const num = id => parseFloat(String($(id).value).replace(/\s/g, "").replace(",", ".")) || 0;
+function run() {
+  const profit = num("rev") - num("dep");
+  const r = calcQC(profit, num("sal"));
+  $("month").textContent = fmt(r.month);
+  $("pct").textContent = profit > 0 ? "soit " + (r.pct * 100).toFixed(1).replace(".", ",") + " % de votre profit" : "";
+  $("profit").textContent = fmt(Math.max(0, profit));
+  $("rrq").textContent = fmt(r.rrq); $("rqap").textContent = fmt(r.rqap);
+  $("fed").textContent = fmt(r.fed); $("prov").textContent = fmt(r.prov); $("total").textContent = fmt(r.total);
+}
+["rev", "dep", "sal"].forEach(id => $(id).addEventListener("input", run));
+run();
+</script>
+</body>
+</html>
