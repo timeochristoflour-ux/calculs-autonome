@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calcul pourboire Québec — combien laisser au restaurant (avec taxes)</title>
+<meta name="description" content="Calculateur de pourboire gratuit : 15 %, 18 %, 20 % sur le montant avant ou après taxes, avec partage de l'addition entre plusieurs personnes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="w"><a class="brand" href="./">Calculs Autonome</a>
+<nav><a href="salaire-net-quebec.html">Salaire net</a><a href="./">Impôt autonome</a><a href="tps-tvq.html">TPS/TVQ</a><a href="taxes-de-vente-canada.html">Taxes Canada</a><a href="pourboire.html">Pourboire</a></nav></div></header>
+<main class="w">
+<h1>Calcul du pourboire au Québec</h1>
+<p class="lead">Entrez le montant de l'addition, choisissez le pourcentage et le nombre de personnes.</p>
+<div class="grid">
+ <div class="card">
+  <label for="amt">Montant de l'addition</label>
+  <input id="amt" inputmode="decimal" value="80">
+  <label>Ce montant est…</label>
+  <div class="seg"><button type="button" id="b-ht" aria-pressed="true">Avant taxes</button><button type="button" id="b-ttc" aria-pressed="false">Taxes incluses</button></div>
+  <label>Pourboire</label>
+  <div class="seg" id="pcts"><button type="button" data-p="15" aria-pressed="false">15 %</button><button type="button" data-p="18" aria-pressed="true">18 %</button><button type="button" data-p="20" aria-pressed="false">20 %</button><button type="button" data-p="25" aria-pressed="false">25 %</button></div>
+  <label for="ppl">Nombre de personnes</label>
+  <input id="ppl" inputmode="numeric" value="2">
+ </div>
+ <div class="card" aria-live="polite">
+  <div class="res-label">À payer par personne</div>
+  <div class="big" id="pp">—</div>
+  <table class="r">
+   <tr><td>Avant taxes</td><td id="ht"></td></tr>
+   <tr><td>TPS + TVQ (14,975 %)</td><td id="tx"></td></tr>
+   <tr><td id="tl">Pourboire</td><td id="tip"></td></tr>
+   <tr class="t"><td>Total</td><td id="tot"></td></tr>
+  </table>
+ </div>
+</div>
+<section class="content">
+<h2>Le pourboire se calcule-t-il avant ou après taxes ?</h2>
+<p>L'usage veut qu'on calcule le pourboire sur le montant <strong>avant taxes</strong>. Beaucoup de terminaux de paiement le calculent pourtant sur le total taxes incluses, ce qui fait environ 15 % de plus. Ce calculateur utilise toujours le montant avant taxes.</p>
+<h2>Combien laisser ?</h2>
+<p>Au restaurant au Québec, on laisse en général entre 15 % et 20 % : 15 % pour un service correct, 18 % pour un bon service, et 20 % ou plus pour un excellent service.</p>
+</section>
+</main>
+<footer><div class="w">Calculs Autonome · Outils gratuits.</div></footer>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("fr-CA", { style: "currency", currency: "CAD" });
+let incl = false, pct = 18;
+function run() {
+  const a = parseFloat(String($("amt").value).replace(/\s/g, "").replace(",", ".")) || 0;
+  const n = Math.max(1, parseInt($("ppl").value) || 1);
+  const ht = incl ? a / 1.14975 : a, tx = ht * .14975, tip = ht * pct / 100, tot = ht + tx + tip;
+  $("ht").textContent = fmt(ht); $("tx").textContent = fmt(tx); $("tip").textContent = fmt(tip);
+  $("tl").textContent = "Pourboire (" + pct + " % avant taxes)"; $("tot").textContent = fmt(tot); $("pp").textContent = fmt(tot / n);
+}
+$("b-ht").onclick = () => { incl = false; $("b-ht").setAttribute("aria-pressed", true); $("b-ttc").setAttribute("aria-pressed", false); run(); };
+$("b-ttc").onclick = () => { incl = true; $("b-ttc").setAttribute("aria-pressed", true); $("b-ht").setAttribute("aria-pressed", false); run(); };
+document.querySelectorAll("#pcts button").forEach(b => b.onclick = () => { pct = +b.dataset.p; document.querySelectorAll("#pcts button").forEach(x => x.setAttribute("aria-pressed", x === b)); run(); });
+["amt", "ppl"].forEach(id => $(id).addEventListener("input", run));
+run();
+</script>
+</body>
+</html>

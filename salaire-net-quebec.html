@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calcul salaire net Québec 2026 — du brut au net (annuel, mensuel, horaire)</title>
+<meta name="description" content="Calculateur gratuit du salaire net au Québec en 2026 : impôts fédéral et provincial, RRQ, RQAP et assurance-emploi déduits. Résultat par année, par mois, par paie.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="w"><a class="brand" href="./">Calculs Autonome</a>
+<nav><a href="salaire-net-quebec.html">Salaire net</a><a href="./">Impôt autonome</a><a href="tps-tvq.html">TPS/TVQ</a><a href="taxes-de-vente-canada.html">Taxes Canada</a><a href="pourboire.html">Pourboire</a></nav></div></header>
+<main class="w">
+<h1>Calcul du salaire net au Québec (2026)</h1>
+<p class="lead">Entrez votre salaire brut et voyez ce qu'il reste après les impôts et les cotisations, par année, par mois et par paie.</p>
+<div class="grid">
+ <div class="card">
+  <label for="amt">Salaire brut</label>
+  <input id="amt" inputmode="decimal" value="60000">
+  <label for="per">Ce montant est…</label>
+  <select id="per">
+   <option value="1">par année</option><option value="12">par mois</option>
+   <option value="26">par 2 semaines</option><option value="52">par semaine</option>
+   <option value="h">à l'heure</option>
+  </select>
+  <label for="hrs">Heures par semaine <small>(si salaire horaire)</small></label>
+  <input id="hrs" inputmode="decimal" value="37.5">
+ </div>
+ <div class="card" aria-live="polite">
+  <div class="res-label">Salaire net par mois</div>
+  <div class="big" id="month">—</div>
+  <div class="res-label" id="sub"></div>
+  <table class="r">
+   <tr><td>Salaire brut annuel</td><td id="g"></td></tr>
+   <tr><td>RRQ (6,3 %)</td><td id="qpp"></td></tr>
+   <tr><td>RQAP (0,430 %)</td><td id="qpip"></td></tr>
+   <tr><td>Assurance-emploi (1,30 %)</td><td id="ei"></td></tr>
+   <tr><td>Impôt fédéral</td><td id="fed"></td></tr>
+   <tr><td>Impôt du Québec</td><td id="prov"></td></tr>
+   <tr class="t"><td>Salaire net annuel</td><td id="net"></td></tr>
+  </table>
+ </div>
+</div>
+<div class="cta"><div><strong>Vous êtes travailleur autonome ?</strong><p>Sans employeur, personne ne retient l'impôt à votre place. Calculez combien mettre de côté chaque mois.</p></div>
+<a href="./">Calcul pour autonome</a></div>
+<section class="content">
+<h2>Ce qui est déduit de votre paie au Québec</h2>
+<ul>
+<li><strong>RRQ :</strong> 6,3 % du salaire entre 3 500 $ et 74 600 $, puis 4 % jusqu'à 85 000 $.</li>
+<li><strong>RQAP :</strong> 0,430 % jusqu'à 103 000 $.</li>
+<li><strong>Assurance-emploi :</strong> 1,30 % jusqu'à 68 900 $ (taux réduit au Québec, parce que le RQAP couvre les congés parentaux).</li>
+<li><strong>Impôt fédéral :</strong> de 14 % à 33 %, moins les crédits (montant personnel de base, montant canadien pour emploi, cotisations) et l'abattement de 16,5 % pour le Québec.</li>
+<li><strong>Impôt du Québec :</strong> de 14 % à 25,75 %, avec le montant personnel de base et la déduction pour travailleur (6 %, jusqu'à 1 450 $).</li>
+</ul>
+<h2>Questions fréquentes</h2>
+<h3>Combien fait 60 000 $ brut en net au Québec ?</h3>
+<p>Environ 45 300 $ net par année, soit à peu près 3 780 $ par mois, pour une personne seule sans autres déductions.</p>
+<h3>Pourquoi ma paie réelle est-elle différente ?</h3>
+<p>Votre paie peut aussi retenir l'assurance collective, un régime de retraite, des cotisations syndicales ou des avantages imposables. Les crédits d'impôt personnels (enfants, frais de garde, etc.) changent aussi le montant final.</p>
+<p class="note">Estimation pour une personne seule en 2026, sans autres revenus ni crédits. Ne constitue pas un avis fiscal.</p>
+</section>
+</main>
+<footer><div class="w">Calculs Autonome · Outils gratuits · Paramètres 2026 · Estimations seulement.</div></footer>
+<script src="calc.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("fr-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
+const num = id => parseFloat(String($(id).value).replace(/\s/g, "").replace(",", ".")) || 0;
+function run() {
+  const per = $("per").value, a = num("amt");
+  const G = per === "h" ? a * num("hrs") * 52 : a * Number(per);
+  const r = netQC(G);
+  $("month").textContent = fmt(r.net / 12);
+  $("sub").textContent = "soit " + fmt(r.net / 26) + " par 2 semaines · " + (G ? (r.net / G * 100).toFixed(1).replace(".", ",") : "0") + " % du brut";
+  $("g").textContent = fmt(G);
+  for (const k of ["qpp", "qpip", "ei", "fed", "prov"]) $(k).textContent = "−" + fmt(r[k]);
+  $("net").textContent = fmt(r.net);
+}
+["amt", "hrs"].forEach(id => $(id).addEventListener("input", run)); $("per").addEventListener("change", run);
+run();
+</script>
+</body>
+</html>

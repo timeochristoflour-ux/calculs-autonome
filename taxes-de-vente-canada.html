@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calcul des taxes de vente au Canada 2026 — TPS, TVH, TVP par province</title>
+<meta name="description" content="Calculez la TPS, la TVH, la TVQ ou la TVP pour chaque province et territoire du Canada en 2026. Ajoutez ou retirez les taxes d'un montant.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="w"><a class="brand" href="./">Calculs Autonome</a>
+<nav><a href="salaire-net-quebec.html">Salaire net</a><a href="./">Impôt autonome</a><a href="tps-tvq.html">TPS/TVQ</a><a href="taxes-de-vente-canada.html">Taxes Canada</a><a href="pourboire.html">Pourboire</a></nav></div></header>
+<main class="w">
+<h1>Taxes de vente au Canada, par province (2026)</h1>
+<p class="lead">Choisissez la province, entrez un montant, et ajoutez ou retirez les taxes.</p>
+<div class="grid">
+ <div class="card">
+  <label for="prov">Province ou territoire</label>
+  <select id="prov"></select>
+  <label for="amt">Montant</label>
+  <input id="amt" inputmode="decimal" value="100">
+  <label>Ce montant est…</label>
+  <div class="seg"><button type="button" id="b-add" aria-pressed="true">Avant taxes</button><button type="button" id="b-rem" aria-pressed="false">Taxes incluses</button></div>
+ </div>
+ <div class="card" aria-live="polite">
+  <div class="res-label" id="lab">Total avec taxes</div>
+  <div class="big" id="main">—</div>
+  <div class="res-label" id="rate"></div>
+  <table class="r" id="tbl"></table>
+ </div>
+</div>
+<div class="cta"><div><strong>Travailleur autonome au Québec ?</strong><p>Le kit calcule la TPS/TVQ de chaque facture et vous avertit avant le seuil de 30 000 $.</p></div>
+<a href="https://www.etsy.com/ca-fr/shop/KitsAutonomeQuebec" rel="noopener">Voir le kit</a></div>
+<section class="content">
+<h2>Taux de taxe de vente par province en 2026</h2>
+<div id="list"></div>
+<p class="note">Taux généraux. Certains biens et services sont détaxés ou exonérés, et des règles particulières s'appliquent selon la province.</p>
+</section>
+</main>
+<footer><div class="w">Calculs Autonome · Outils gratuits · Taux 2026 · Estimations seulement.</div></footer>
+<script src="calc.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("fr-CA", { style: "currency", currency: "CAD" });
+const pc = r => (r * 100).toLocaleString("fr-CA", { maximumFractionDigits: 3 }) + " %";
+let mode = "ajouter";
+for (const [k, p] of Object.entries(PROV)) $("prov").add(new Option(p.n, k));
+$("list").innerHTML = "<table class='r'>" + Object.entries(PROV).map(([k, p]) => {
+  const d = p.hst !== undefined ? "TVH " + pc(p.hst) : "TPS 5 %" + (p.pst ? " + " + p.pl + " " + pc(p.pst) : "");
+  return "<tr><td>" + p.n + " <span class='note'>(" + d + ")</span></td><td>" + pc(p.hst !== undefined ? p.hst : p.gst + p.pst) + "</td></tr>";
+}).join("") + "</table>";
+function run() {
+  const a = parseFloat(String($("amt").value).replace(/\s/g, "").replace(",", ".")) || 0;
+  const r = salesTax($("prov").value, a, mode);
+  $("tbl").innerHTML = "<tr><td>Montant avant taxes</td><td>" + fmt(r.base) + "</td></tr>" +
+    r.lines.map(l => "<tr><td>" + l[0] + " (" + pc(l[1]) + ")</td><td>" + fmt(l[2]) + "</td></tr>").join("") +
+    "<tr class='t'><td>Total avec taxes</td><td>" + fmt(r.total) + "</td></tr>";
+  $("lab").textContent = mode === "ajouter" ? "Total avec taxes" : "Montant avant taxes";
+  $("main").textContent = fmt(mode === "ajouter" ? r.total : r.base);
+  $("rate").textContent = "Taux combiné : " + pc(r.rate);
+}
+function set(m) { mode = m; $("b-add").setAttribute("aria-pressed", m === "ajouter"); $("b-rem").setAttribute("aria-pressed", m === "retirer"); run(); }
+$("b-add").onclick = () => set("ajouter"); $("b-rem").onclick = () => set("retirer");
+$("amt").addEventListener("input", run); $("prov").addEventListener("change", run);
+run();
+</script>
+</body>
+</html>

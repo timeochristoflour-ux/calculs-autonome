@@ -70,4 +70,35 @@ function taxesQC(amount, mode) {
   return { ht, tps, tvq, ttc: ht + tps + tvq };
 }
 
-if (typeof module !== "undefined") module.exports = { calcQC, calcON, taxesQC };
+/* Salaire net d'un salarié au Québec, 2026 (estimation). */
+function netQC(G) {
+  G = Math.max(0, G);
+  const p = R.qc, g = Math.max(0, Math.min(G, 74600) - 3500);
+  const qpp2 = Math.max(0, Math.min(G, 85000) - 74600) * .04;
+  const qpp = g * .063 + qpp2, qpip = Math.min(G, 103000) * .0043, ei = Math.min(G, 68900) * .013;
+  const enh = g * .01 + qpp2;
+  const fedCred = (p.fedBpa + Math.min(1501, G) + g * .053 + ei + qpip) * p.fedCr;
+  const fed = Math.max(0, bracketTax(G - enh, p.fed) - fedCred) * (1 - p.abat);
+  const prov = Math.max(0, bracketTax(Math.max(0, G - enh - Math.min(.06 * G, 1450)), p.prov) - p.provBpa * p.provCr);
+  const net = G - qpp - qpip - ei - fed - prov;
+  return { qpp, qpip, ei, fed, prov, net };
+}
+
+/* Taxes de vente par province, 2026. */
+const PROV = {
+  QC: { n: "Québec", gst: .05, pst: .09975, pl: "TVQ" }, ON: { n: "Ontario", hst: .13 },
+  BC: { n: "Colombie-Britannique", gst: .05, pst: .07, pl: "TVP" }, AB: { n: "Alberta", gst: .05, pst: 0 },
+  SK: { n: "Saskatchewan", gst: .05, pst: .06, pl: "TVP" }, MB: { n: "Manitoba", gst: .05, pst: .07, pl: "TVD" },
+  NB: { n: "Nouveau-Brunswick", hst: .15 }, NS: { n: "Nouvelle-Écosse", hst: .14 },
+  PE: { n: "Île-du-Prince-Édouard", hst: .15 }, NL: { n: "Terre-Neuve-et-Labrador", hst: .15 },
+  YT: { n: "Yukon", gst: .05, pst: 0 }, NT: { n: "Territoires du Nord-Ouest", gst: .05, pst: 0 }, NU: { n: "Nunavut", gst: .05, pst: 0 },
+};
+function salesTax(code, amount, mode) {
+  const p = PROV[code], rate = p.hst !== undefined ? p.hst : p.gst + p.pst;
+  const base = mode === "retirer" ? amount / (1 + rate) : amount;
+  const lines = p.hst !== undefined ? [["TVH", p.hst, base * p.hst]]
+    : [["TPS", p.gst, base * p.gst]].concat(p.pst ? [[p.pl, p.pst, base * p.pst]] : []);
+  return { base, rate, lines, total: base * (1 + rate) };
+}
+
+if (typeof module !== "undefined") module.exports = { calcQC, calcON, taxesQC, netQC, salesTax };
